@@ -1,0 +1,34 @@
+:root{--navy:#0F294A;--orange:#F97316;--bg:#F4F6FA;--ink:#1e293b}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app-nav{background:var(--navy);color:#fff;border-bottom:4px solid var(--orange)}
+.app-nav .navbar-brand{color:#fff;font-weight:700}
+.section-title{color:var(--navy);font-weight:700}
+.card-box{background:#fff;border-radius:12px;padding:1.1rem;box-shadow:0 1px 3px rgba(15,41,74,.08);height:100%}
+.card-box h6{color:var(--navy);font-weight:700;margin-bottom:.75rem}
+.chart-wrap{position:relative;height:260px}
+.kpi{background:#fff;border-radius:12px;padding:1rem 1.1rem;border-left:5px solid var(--orange);box-shadow:0 1px 3px rgba(15,41,74,.08)}
+.kpi .v{font-size:1.9rem;font-weight:700;color:var(--navy);line-height:1.1}
+.kpi .l{font-size:.8rem;color:#64748b}
+.btn-accent{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn-accent:hover{background:#ea6a0c;border-color:#ea6a0c;color:#fff}
+.btn-outline-navy{border-color:var(--navy);color:var(--navy)}
+.btn-outline-navy:hover{background:var(--navy);color:#fff}
+.ev-card{cursor:pointer;border:2px solid transparent;transition:.15s}
+.ev-card:hover{transform:translateY(-2px)}
+.ev-card.active{border-color:var(--orange)}
+.ev-card .code{font-size:.7rem;background:var(--navy);color:#fff;border-radius:4px;padding:1px 7px}
+.ev-card .name{font-size:.88rem;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:.4rem 0}
+.progress{height:10px;background:#e2e8f0}
+.progress-bar{transition:width .4s,background-color .3s}
+.table thead th{background:var(--navy);color:#fff;font-size:.8rem;white-space:nowrap}
+.jenis-tabs .nav-link{color:var(--navy);font-weight:600}
+.jenis-tabs .nav-link.active{background:var(--navy);color:#fff}
+.jenis-tabs .nav-link:not(.active):hover{background:#e2e8f0}
+/* Dropdown status: pakai background-color (BUKAN background) agar panah bawaan Bootstrap tetap tampil */
+.status-select{font-weight:600;font-size:.85rem;border-width:2px}
+.status-select:disabled{opacity:.6;cursor:progress}
+.st-0{border-color:#dc2626;color:#b91c1c;background-color:#fef2f2}
+.st-1{border-color:#f59e0b;color:#b45309;background-color:#fffbeb}
+.st-2{border-color:#16a34a;color:#15803d;background-color:#f0fdf4}
+.st-3{border-color:#94a3b8;color:#475569;background-color:#f1f5f9}
+.st-unk{border-color:#7c3aed;color:#6d28d9;background-color:#f5f3ff}
