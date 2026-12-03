@@ -21,11 +21,19 @@
 
 <main class="container-xl py-4">
   <!-- KPI -->
-  <ul class="nav nav-pills mb-3 jenis-tabs" id="jenisTabs">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <ul class="nav nav-pills jenis-tabs" id="jenisTabs">
     <li class="nav-item"><button class="nav-link active" data-j="ALL">Semua</button></li>
     <li class="nav-item"><button class="nav-link" data-j="Event">Event</button></li>
     <li class="nav-item"><button class="nav-link" data-j="Non-Event">Non-Event</button></li>
   </ul>
+  <div class="ms-auto d-flex flex-wrap align-items-center gap-2">
+    <i class="bi bi-funnel text-muted"></i>
+    <select id="fTahun" class="form-select form-select-sm w-auto" aria-label="Filter tahun"></select>
+    <select id="fBulan" class="form-select form-select-sm w-auto" aria-label="Filter bulan"></select>
+    <button class="btn btn-sm btn-outline-secondary" id="btnResetFilter" style="display:none"><i class="bi bi-x-circle"></i> Reset</button>
+  </div>
+</div>
   <div class="row g-3 mb-4" id="kpi"></div>
 
   <!-- Charts -->
