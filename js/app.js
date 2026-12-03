@@ -1,6 +1,7 @@
 /* Dashboard Progres Persiapan Event */
 const $ = id => document.getElementById(id);
-const S = { events: [], tasks: [], sel: "ALL", jenis: "ALL" };
+const S = { events: [], tasks: [], sel: "ALL", jenis: "ALL", tahun: "ALL", bulan: "ALL" };
+const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 let barChart, doughChart;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -13,7 +14,26 @@ const pct = tasks => {
 };
 const colorOf = p => p < 40 ? CONFIG.COLORS.low : p < 80 ? CONFIG.COLORS.mid : CONFIG.COLORS.high;
 const jenisOf = e => e.jenis || "Event";
-const evs = () => S.jenis === "ALL" ? S.events : S.events.filter(e => jenisOf(e) === S.jenis);
+// Tanggal pelaksanaan -> {y, m}. Mendukung yyyy-mm-dd dan dd/mm/yyyy; selain itu dianggap "tanpa tanggal"
+const ym = e => {
+  const s = String(e.tanggal_pelaksanaan || "");
+  let m = /^(\d{4})-(\d{1,2})/.exec(s);
+  if (m) return +m[2] >= 1 && +m[2] <= 12 ? { y: m[1], m: m[2].padStart(2, "0") } : null;
+  m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(s);
+  return m && +m[2] >= 1 && +m[2] <= 12 ? { y: m[3], m: m[2].padStart(2, "0") } : null;
+};
+const passDate = e => {
+  if (S.tahun === "ALL" && S.bulan === "ALL") return true;
+  const d = ym(e);
+  if (S.tahun === "NONE") return !d;
+  return !!d && (S.tahun === "ALL" || d.y === S.tahun) && (S.bulan === "ALL" || d.m === S.bulan);
+};
+const evs = () => S.events.filter(e => (S.jenis === "ALL" || jenisOf(e) === S.jenis) && passDate(e));
+function filterLabel() {
+  if (S.tahun === "ALL" && S.bulan === "ALL") return "";
+  if (S.tahun === "NONE") return " · Tanpa tanggal";
+  return " · " + [S.bulan !== "ALL" ? BULAN[+S.bulan - 1] : "", S.tahun !== "ALL" ? S.tahun : ""].filter(Boolean).join(" ");
+}
 const jName = () => S.jenis === "ALL" ? "Kegiatan" : S.jenis;
 const tasksOf = id => {
   if (id !== "ALL") return S.tasks.filter(t => t.event_id === id);
@@ -45,12 +65,28 @@ async function load(silent = false) {
   } catch (e) { toast(e.message, true); }
 }
 
-function render() { renderTabs(); renderKpi(); renderCharts(); renderCards(); renderDetail(); }
+function render() {
+  if (S.sel !== "ALL" && !evs().some(e => e.event_id === S.sel)) S.sel = "ALL";
+  renderTabs(); renderFilters(); renderKpi(); renderCharts(); renderCards(); renderDetail();
+}
+
+function renderFilters() {
+  const years = [...new Set(S.events.map(e => ym(e)?.y).filter(Boolean))].sort().reverse();
+  const hasNone = S.events.some(e => !ym(e));
+  if (S.tahun !== "ALL" && !(S.tahun === "NONE" ? hasNone : years.includes(S.tahun))) S.tahun = "ALL";
+  $("fTahun").innerHTML = `<option value="ALL">Semua Tahun</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("") +
+    (hasNone ? `<option value="NONE">Tanpa tanggal</option>` : "");
+  $("fTahun").value = S.tahun;
+  $("fBulan").innerHTML = `<option value="ALL">Semua Bulan</option>` + BULAN.map((n, i) => `<option value="${String(i + 1).padStart(2, "0")}">${n}</option>`).join("");
+  $("fBulan").value = S.bulan;
+  $("fBulan").disabled = S.tahun === "NONE";
+  $("btnResetFilter").style.display = (S.tahun !== "ALL" || S.bulan !== "ALL") ? "" : "none";
+}
 
 function renderTabs() {
   document.querySelectorAll("#jenisTabs .nav-link").forEach(b => b.classList.toggle("active", b.dataset.j === S.jenis));
   $("btnAddEvent").textContent = "+ Tambah " + jName() + " Baru";
-  $("listTitle").textContent = "Daftar " + jName();
+  $("listTitle").textContent = "Daftar " + jName() + filterLabel();
 }
 function setTab(j) { S.jenis = j; S.sel = "ALL"; render(); }
 
@@ -171,6 +207,7 @@ async function saveEvent() {
     else await Api.post({ action: "addEvent", data, params: $("evDefault").checked ? (data.jenis === "Non-Event" ? CONFIG.DEFAULT_PARAMS_NONEVENT : CONFIG.DEFAULT_PARAMS) : [] });
     modal("eventModal").hide(); toast("Data tersimpan");
     if (S.jenis !== "ALL" && S.jenis !== data.jenis) { S.jenis = data.jenis; S.sel = "ALL"; }
+    if (!passDate(data)) { S.tahun = "ALL"; S.bulan = "ALL"; } // agar kegiatan yang baru disimpan tetap terlihat
     load(true);
   } catch (e) { toast(e.message, true); }
 }
@@ -224,6 +261,9 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btnSaveEvent").onclick = saveEvent;
   $("btnSaveTask").onclick = saveTask;
   $("evJenis").onchange = updDefaultN;
+  $("fTahun").onchange = e => { S.tahun = e.target.value; S.sel = "ALL"; render(); };
+  $("fBulan").onchange = e => { S.bulan = e.target.value; S.sel = "ALL"; render(); };
+  $("btnResetFilter").onclick = () => { S.tahun = "ALL"; S.bulan = "ALL"; S.sel = "ALL"; render(); };
   $("eventSelect").onchange = e => select(e.target.value);
   load();
 });
